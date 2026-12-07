@@ -1,0 +1,60 @@
+{
+  "name": "magpie-clash-provider-proxy",
+  "version": "0.1.0",
+  "description": "Choose a Clash node or proxy group for each Magpie provider on Windows.",
+  "license": "MIT",
+  "author": "SuperQuail",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuperQuail/magpie-clash-provider-proxy.git"
+  },
+  "homepage": "https://github.com/SuperQuail/magpie-clash-provider-proxy#readme",
+  "bugs": {
+    "url": "https://github.com/SuperQuail/magpie-clash-provider-proxy/issues"
+  },
+  "type": "module",
+  "main": "./plugin.mjs",
+  "files": [
+    "plugin.mjs",
+    "src/",
+    "page/",
+    "ui/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "magpie-page",
+    "magpie-plugin",
+    "magpie",
+    "clash",
+    "mihomo"
+  ],
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "watch:ui": "node scripts/build-ui.mjs --watch",
+    "prepublishOnly": "npm run build:ui && npm test",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "magpie": {
+    "page": {
+      "title": "Provider Proxy",
+      "file": "page/index.html",
+      "service": {
+        "port": 17890,
+        "option": "port"
+      }
+    },
+    "permissions": [
+      "providers:list"
+    ]
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

@@ -1,0 +1,55 @@
+/* magpie-clash-provider-proxy:v1 W3sic2VsZWN0b3IiOiJNYWdwaWUgUHJvdmlkZXIgN2QzMTk0Zjc5ZTY0NWM0MmU0MzkiLCJsaXN0ZW5lciI6Im1hZ3BpZS1wcm92aWRlci03ZDMxOTRmNzllNjQ1YzQyZTQzOSIsInBvcnQiOjE3ODkxfV0 */
+const __magpieUserMain = (function () {
+/* magpie-clash-provider-proxy:begin-user */
+function main(config) { return config; }
+
+/* magpie-clash-provider-proxy:end-user */
+return typeof main === "function" ? main : null;
+})();
+function main(config, profileName) {
+  const input = __magpieUserMain ? __magpieUserMain(config, profileName) : config;
+  return (function addProviderRoutes(config, routes, owned) {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) {
+    throw new Error('The existing Clash script must return a configuration object.');
+  }
+  const groups = config['proxy-groups'] || [];
+  const listeners = config.listeners || [];
+  if (!Array.isArray(groups) || !Array.isArray(listeners)) {
+    throw new Error('Clash proxy-groups and listeners must be lists.');
+  }
+  const builtins = ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE', 'GLOBAL'];
+  const publicGroups = groups.filter((group) =>
+    !owned.some((route) => route.selector === group.name && group.type === 'select' &&
+      group['default-selected'] === 'REJECT' && group.proxies?.[0] === 'REJECT'));
+  const publicListeners = listeners.filter((listener) =>
+    !owned.some((route) => route.listener === listener.name && route.selector === listener.proxy &&
+      Number(listener.port) === route.port && listener.listen === '127.0.0.1'));
+  const groupNames = publicGroups.map((group) => group.name)
+    .filter((name) => !builtins.includes(name));
+  for (const route of routes) {
+    if (publicGroups.some((group) => group.name === route.selector) ||
+        publicListeners.some((listener) => listener.name === route.listener)) {
+      throw new Error('Clash 已存在同名选择组或监听入口，请检查全局脚本。');
+    }
+    if (publicListeners.some((listener) => String(listener.port) === String(route.port))) {
+      throw new Error('Clash already has a listener on port ' + route.port + '.');
+    }
+  }
+  config['proxy-groups'] = publicGroups.concat(routes.map((route) => ({
+    name: route.selector,
+    type: 'select',
+    proxies: ['REJECT'].concat(groupNames),
+    'include-all': true,
+    'default-selected': 'REJECT',
+    'empty-fallback': 'REJECT'
+  })));
+  config.listeners = publicListeners.concat(routes.map((route) => ({
+    name: route.listener,
+    type: 'http',
+    listen: '127.0.0.1',
+    port: route.port,
+    proxy: route.selector
+  })));
+  return config;
+})(input, [{"selector":"Magpie Provider 7d3194f79e645c42e439","listener":"magpie-provider-7d3194f79e645c42e439","port":17891}], []);
+}
